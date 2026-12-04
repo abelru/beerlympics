@@ -28,7 +28,7 @@ button:focus,input:focus{outline:.28rem solid var(--gold);outline-offset:.16rem;
 
 <style>
 .top{position:sticky;top:0;z-index:5;background:var(--wood2);box-shadow:0 .3rem 1.2rem rgba(0,0,0,.45)}
-.lights{height:2.4rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 48' width='240' height='48'%3E%3Cpath d='M0 5 Q30 17 60 5 Q90 17 120 5 Q150 17 180 5 Q210 17 240 5' fill='none' stroke='%2316290f' stroke-width='2.2'/%3E%3Ccircle cx='30' cy='31' r='13' fill='%23e0352b' opacity='.25'/%3E%3Cpath d='M23.5 21C22 30 27 38 30 44C33 38 38 30 36.5 21C35 17 25 17 23.5 21Z' fill='%23e0352b'/%3E%3Crect x='26.5' y='9' width='7' height='9' rx='1.5' fill='%2316290f'/%3E%3Cellipse cx='27.6' cy='27' rx='1.6' ry='4.2' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='90' cy='31' r='13' fill='%233fa34d' opacity='.25'/%3E%3Cpath d='M83.5 21C82 30 87 38 90 44C93 38 98 30 96.5 21C95 17 85 17 83.5 21Z' fill='%233fa34d'/%3E%3Crect x='86.5' y='9' width='7' height='9' rx='1.5' fill='%2316290f'/%3E%3Cellipse cx='87.6' cy='27' rx='1.6' ry='4.2' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='150' cy='31' r='13' fill='%23f5b82e' opacity='.25'/%3E%3Cpath d='M143.5 21C142 30 147 38 150 44C153 38 158 30 156.5 21C155 17 145 17 143.5 21Z' fill='%23f5b82e'/%3E%3Crect x='146.5' y='9' width='7' height='9' rx='1.5' fill='%2316290f'/%3E%3Cellipse cx='147.6' cy='27' rx='1.6' ry='4.2' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='210' cy='31' r='13' fill='%233b7dd8' opacity='.25'/%3E%3Cpath d='M203.5 21C202 30 207 38 210 44C213 38 218 30 216.5 21C215 17 205 17 203.5 21Z' fill='%233b7dd8'/%3E%3Crect x='206.5' y='9' width='7' height='9' rx='1.5' fill='%2316290f'/%3E%3Cellipse cx='207.6' cy='27' rx='1.6' ry='4.2' fill='%23fff' opacity='.55'/%3E%3C/svg%3E") repeat-x left top/auto 100%}
+.lights{height:calc(var(--bez,2.6rem) + 2.4rem);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 48' width='240' height='48'%3E%3Cpath d='M0 5 Q30 17 60 5 Q90 17 120 5 Q150 17 180 5 Q210 17 240 5' fill='none' stroke='%2316290f' stroke-width='2.2'/%3E%3Ccircle cx='30' cy='31' r='13' fill='%23e0352b' opacity='.25'/%3E%3Cpath d='M23.5 21C22 30 27 38 30 44C33 38 38 30 36.5 21C35 17 25 17 23.5 21Z' fill='%23e0352b'/%3E%3Crect x='26.5' y='9' width='7' height='9' rx='1.5' fill='%2316290f'/%3E%3Cellipse cx='27.6' cy='27' rx='1.6' ry='4.2' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='90' cy='31' r='13' fill='%233fa34d' opacity='.25'/%3E%3Cpath d='M83.5 21C82 30 87 38 90 44C93 38 98 30 96.5 21C95 17 85 17 83.5 21Z' fill='%233fa34d'/%3E%3Crect x='86.5' y='9' width='7' height='9' rx='1.5' fill='%2316290f'/%3E%3Cellipse cx='87.6' cy='27' rx='1.6' ry='4.2' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='150' cy='31' r='13' fill='%23f5b82e' opacity='.25'/%3E%3Cpath d='M143.5 21C142 30 147 38 150 44C153 38 158 30 156.5 21C155 17 145 17 143.5 21Z' fill='%23f5b82e'/%3E%3Crect x='146.5' y='9' width='7' height='9' rx='1.5' fill='%2316290f'/%3E%3Cellipse cx='147.6' cy='27' rx='1.6' ry='4.2' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='210' cy='31' r='13' fill='%233b7dd8' opacity='.25'/%3E%3Cpath d='M203.5 21C202 30 207 38 210 44C213 38 218 30 216.5 21C215 17 205 17 203.5 21Z' fill='%233b7dd8'/%3E%3Crect x='206.5' y='9' width='7' height='9' rx='1.5' fill='%2316290f'/%3E%3Cellipse cx='207.6' cy='27' rx='1.6' ry='4.2' fill='%23fff' opacity='.55'/%3E%3C/svg%3E") left bottom/12rem 2.4rem repeat-x,linear-gradient(rgba(36,20,6,0) calc(100% - .9rem),var(--wood2)),radial-gradient(ellipse 1.45rem 3.4rem at 1.5rem calc(100% - 1rem),rgba(224,53,43,.3),rgba(224,53,43,0)) left top/12rem 100% repeat-x,radial-gradient(ellipse 1.45rem 3.4rem at 4.5rem calc(100% - 1rem),rgba(63,163,77,.3),rgba(63,163,77,0)) left top/12rem 100% repeat-x,radial-gradient(ellipse 1.45rem 3.4rem at 7.5rem calc(100% - 1rem),rgba(245,184,46,.3),rgba(245,184,46,0)) left top/12rem 100% repeat-x,radial-gradient(ellipse 1.45rem 3.4rem at 10.5rem calc(100% - 1rem),rgba(59,125,216,.3),rgba(59,125,216,0)) left top/12rem 100% repeat-x,linear-gradient(#0c0602,var(--wood2))}
 .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1.4rem;padding:0 max(2vw,12px) .5rem}
 .brand{display:flex;align-items:center;gap:.7rem}
 .brand svg{width:2.6rem;height:2.3rem;flex:none}
@@ -325,7 +325,9 @@ function rTeams(){
   :'<p class="lead">No teams yet. Add the first one above.</p>';
  h+='<div class="step">Tournament</div><form class="tform nf" id="nf" autocomplete="off"><label>Name on the broadcast<input type="text" data-k="n-name" maxlength="40" value="'+esc(nd==null?state.name:nd)+'"></label>'+
   '<div class="row"><button class="btn" type="submit" data-k="n-save">Save name</button><button class="btn bad" type="button" data-k="t-fresh" data-a="fresh">Start fresh</button></div></form>'+
-  '<p class="lead" style="font-size:.85rem">Start fresh removes every team and win and keeps your games.</p>';
+  '<p class="lead" style="font-size:.85rem">Start fresh removes every team and win and keeps your games.</p>'+
+  '<div class="step">TV screen <span>Space at the top so the TV\'s address bar doesn\'t cover anything. Saved on this screen only.</span></div><div class="row">'+
+  Object.keys(BEZ).map(k=>'<button class="chip'+(bez===k?' on':'')+'" data-k="bz-'+k+'" data-a="bezel" data-v="'+k+'">'+BEZ[k][0]+'</button>').join('')+'</div>';
  $('#tview').innerHTML=h;
 }
 function saveTeam(){
@@ -369,6 +371,12 @@ function rEd(){
   '<div class="fld"><span>Points per win</span><div class="row"><span class="big num">'+pl(ed.pts)+'</span><button type="button" class="chip" data-k="ep-m" data-a="epts" data-v="-1">−1</button><button type="button" class="chip" data-k="ep-p" data-a="epts" data-v="1">+1</button></div></div>'+
   '<div class="row" style="margin-top:1rem"><button type="button" class="btn pri" data-k="e-save" data-a="esave">Add game</button><button type="button" class="btn lo" data-k="e-cancel" data-a="dclose">Cancel</button></div></form>';
 }
+
+/* ---------- Top space for the TV's address bar (per screen) ---------- */
+const BEZ={none:['None','0px'],small:['Small','2.6rem'],medium:['Medium','4rem'],large:['Large','5.5rem']};
+let bez='small'; try{const b=localStorage.getItem('beerlympics-bezel'); if(BEZ[b]) bez=b;}catch(e){}
+const applyBez=()=>document.documentElement.style.setProperty('--bez',BEZ[bez][1]);
+applyBez();
 
 /* ---------- Views, focus, dialogs ---------- */
 const VIEWS=['board','record','teams','games'];
@@ -485,6 +493,7 @@ const A={
  esave:()=>{const name=ed.name.trim(); if(!name){toast('Name the game first');focusK('e-name');return;}
   const g={id:uid(),key:'',name:name,short:shortOf(name),how:ed.how,pts:ed.pts,note:'',arch:false};
   state.games.push(g); done('Added '+name+': '+pl(g.pts)+' per win'); focusK('gc-'+g.id);},
+ bezel:(i,v)=>{if(!BEZ[v]) return; bez=v; try{localStorage.setItem('beerlympics-bezel',v);}catch(e){} applyBez(); render(); toast('Top space: '+BEZ[v][0]);},
  dact:i=>{const f=dActs[+i]; if(f) f();},
  dclose:()=>closeDlg()
 };
