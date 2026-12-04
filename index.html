@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beerlympics Scoreboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,700..900,100,1&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a 1970s family-room Christmas party: warm, loud, readable from the couch.
+   IDEA: the den TV in a wood-paneled rec room, a string of big C9 bulbs over the top.
+   PICTURE: the leaderboard as avocado lanes filling toward the leader, under the lights.
+   COLOUR+TYPE: walnut paneling, avocado, harvest gold, burnt orange, Christmas red, cream; soft-black Fraunces over Rubik.
+   LAYOUT: lights and four big tabs / full-height board or one simple tool screen / striped ticker. */
+:root{color-scheme:dark;--wood:#35210f;--wood2:#241406;--grove:#424d1d;--avo:#6b7d2a;--gold:#f2b632;--orange:#d9662b;--red:#cf3528;--cream:#f6e7c8;--dim:#e3cfa4;--dark:#2a1606;--line:rgba(246,231,200,.24);--hd:'Fraunces',Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html{font-size:clamp(15px,1.2vw,30px)}
+body{margin:0;color:var(--cream);font:1rem/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh;background:var(--wood) repeating-linear-gradient(90deg,transparent 0 3.3rem,rgba(0,0,0,.3) 3.3rem 3.45rem,rgba(255,214,160,.03) 3.45rem 6.6rem,rgba(0,0,0,.18) 6.6rem 6.75rem)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus{outline:none}
+button:focus,input:focus{outline:.28rem solid var(--gold);outline-offset:.16rem;box-shadow:0 0 0 .75rem rgba(242,182,50,.32)}
+.h{font-family:var(--hd);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;line-height:1.05}.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="on-board">
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--wood2);box-shadow:0 .3rem 1.2rem rgba(0,0,0,.45)}
+.lights{height:2.4rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 48' width='240' height='48'%3E%3Cpath d='M0 5 Q30 17 60 5 Q90 17 120 5 Q150 17 180 5 Q210 17 240 5' fill='none' stroke='%2316290f' stroke-width='2.2'/%3E%3Ccircle cx='30' cy='31' r='13' fill='%23e0352b' opacity='.25'/%3E%3Cpath d='M23.5 21C22 30 27 38 30 44C33 38 38 30 36.5 21C35 17 25 17 23.5 21Z' fill='%23e0352b'/%3E%3Crect x='26.5' y='9' width='7' height='9' rx='1.5' fill='%2316290f'/%3E%3Cellipse cx='27.6' cy='27' rx='1.6' ry='4.2' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='90' cy='31' r='13' fill='%233fa34d' opacity='.25'/%3E%3Cpath d='M83.5 21C82 30 87 38 90 44C93 38 98 30 96.5 21C95 17 85 17 83.5 21Z' fill='%233fa34d'/%3E%3Crect x='86.5' y='9' width='7' height='9' rx='1.5' fill='%2316290f'/%3E%3Cellipse cx='87.6' cy='27' rx='1.6' ry='4.2' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='150' cy='31' r='13' fill='%23f5b82e' opacity='.25'/%3E%3Cpath d='M143.5 21C142 30 147 38 150 44C153 38 158 30 156.5 21C155 17 145 17 143.5 21Z' fill='%23f5b82e'/%3E%3Crect x='146.5' y='9' width='7' height='9' rx='1.5' fill='%2316290f'/%3E%3Cellipse cx='147.6' cy='27' rx='1.6' ry='4.2' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='210' cy='31' r='13' fill='%233b7dd8' opacity='.25'/%3E%3Cpath d='M203.5 21C202 30 207 38 210 44C213 38 218 30 216.5 21C215 17 205 17 203.5 21Z' fill='%233b7dd8'/%3E%3Crect x='206.5' y='9' width='7' height='9' rx='1.5' fill='%2316290f'/%3E%3Cellipse cx='207.6' cy='27' rx='1.6' ry='4.2' fill='%23fff' opacity='.55'/%3E%3C/svg%3E") repeat-x left top/auto 100%}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1.4rem;padding:0 max(2vw,12px) .5rem}
+.brand{display:flex;align-items:center;gap:.7rem}
+.brand svg{width:2.6rem;height:2.3rem;flex:none}
+.brand b{display:block;font-size:2rem;color:var(--gold)}
+.brand small{display:block;font-size:.8rem;color:var(--dim)}
+nav{display:flex;flex-wrap:wrap;gap:.6rem;flex:1;justify-content:center}
+nav button{border:.14rem solid var(--line);background:transparent;padding:.25rem 1.2rem;border-radius:99px;font-family:var(--hd);font-weight:800;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:1.3rem;min-height:max(48px,2.8rem)}
+nav button i{font-style:normal;font-family:Rubik,sans-serif;font-weight:500;font-size:.75rem;opacity:.7;margin-right:.45rem}
+nav button[aria-current=page]{background:var(--red);border-color:var(--red)}
+.meta{display:flex;align-items:center;gap:.7rem;font-size:.85rem;color:var(--dim)}
+.pill{padding:.2rem .7rem;border:1px solid var(--line);border-radius:99px;white-space:nowrap}
+.tip{border-color:var(--gold);color:var(--gold)}
+.clock{font-family:var(--hd);font-weight:800;font-size:1.6rem;color:var(--cream);white-space:nowrap}
+.stripes{height:.75rem;background:linear-gradient(var(--orange) 0 33.3%,var(--gold) 33.3% 66.6%,var(--avo) 66.6%)}
+@media(max-width:700px){nav{order:3;flex-basis:100%;justify-content:flex-start}.clock{display:none}}
+</style>
+<header class="top">
+  <div class="lights" aria-hidden="true"></div>
+  <div class="bar">
+    <div class="brand">
+      <svg viewBox="0 0 48 42" aria-hidden="true"><defs><g id="cr"><circle r="7" fill="#cf3528" stroke="#f6e7c8" stroke-width="1.8"/><circle r="4.6" fill="#f2b632" stroke="#b97f12" stroke-width="1"/></g><g id="cg"><circle r="7" fill="#3f8a3a" stroke="#f6e7c8" stroke-width="1.8"/><circle r="4.6" fill="#f2b632" stroke="#b97f12" stroke-width="1"/></g></defs><use href="#cr" x="8" y="8"/><use href="#cg" x="24" y="8"/><use href="#cr" x="40" y="8"/><use href="#cg" x="16" y="21"/><use href="#cr" x="32" y="21"/><use href="#cg" x="24" y="34"/><circle cx="28" cy="30.5" r="2.7" fill="#fff" stroke="#d9cfc1" stroke-width=".6"/></svg>
+      <div><b class="h" id="ttl">Beerlympics</b><small>Live standings</small></div>
+    </div>
+    <nav id="nav" aria-label="Sections">
+      <button data-k="nav-board" data-go="board" aria-current="page"><i>1</i>Scoreboard</button>
+      <button data-k="nav-record" data-go="record"><i>2</i>Add a win</button>
+      <button data-k="nav-teams" data-go="teams"><i>3</i>Teams</button>
+      <button data-k="nav-games" data-go="games"><i>4</i>Games</button>
+    </nav>
+    <div class="meta"><span class="pill tip" id="tip" hidden>Select this screen once to use the remote</span><span class="pill" id="sync">Saved on this screen</span><span class="clock num" id="clock"></span></div>
+  </div>
+  <div class="stripes" aria-hidden="true"></div>
+</header>
+
+<main>
+<style>
+.view{display:none}.view.on{display:block}
+#v-board{padding:.8rem max(2vw,12px) 0}
+#bview{display:flex;flex-direction:column}
+.bh{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem 1.2rem;margin-bottom:.6rem}
+.bh h1{margin:0;font-size:2rem;color:var(--gold)}
+.bh p{margin:0;color:var(--dim)}
+.board{display:grid;gap:.5rem 1.1rem;--rh:4.6rem;margin-bottom:.9rem}
+.lane{position:relative;display:grid;grid-template-columns:calc(var(--rh)*.9) minmax(0,1fr) auto auto auto;align-items:center;column-gap:1rem;height:var(--rh);background:var(--grove);border-radius:1rem;overflow:hidden;padding-right:1.2rem;box-shadow:0 .2rem .6rem rgba(0,0,0,.35)}
+.fill{position:absolute;top:0;bottom:0;left:0;background:var(--avo);transition:width .9s ease}
+.lane>:not(.fill){position:relative}
+.rk{align-self:stretch;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.3);font-size:max(16px,calc(var(--rh)*.46))}
+.g1 .rk{background:var(--gold);color:var(--dark)}.g2 .rk{background:var(--cream);color:var(--dark)}.g3 .rk{background:var(--orange);color:var(--dark)}
+.tn{font-size:max(17px,calc(var(--rh)*.36));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl{font-size:max(12px,calc(var(--rh)*.19));color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;gap:.3rem;font-size:max(11px,calc(var(--rh)*.17));overflow:hidden;max-width:40vw}
+.chips span{padding:.12em .55em;border-radius:99px;background:rgba(0,0,0,.28);white-space:nowrap;color:var(--dim)}
+.chips b{font-weight:600;margin-left:.35em;color:var(--cream)}
+.mv{display:flex;gap:.4rem;align-items:center;font-weight:600;font-size:max(13px,calc(var(--rh)*.23));white-space:nowrap}
+.mv .up{color:var(--gold)}.mv .dn{color:var(--dim)}
+.mv .plus{background:var(--red);color:var(--cream);border-radius:99px;padding:0 .45em}
+.hot{outline:.2rem solid var(--red);outline-offset:-.2rem}
+.tot{font-size:max(22px,calc(var(--rh)*.56));text-align:right;min-width:2.4ch}
+.board.sm .chips{display:none}
+.empty{margin-bottom:.9rem;padding:3rem 1rem;text-align:center;background:var(--grove);border-radius:1.2rem}
+.empty h2{font-size:2.2rem;margin:0 0 .4rem;color:var(--gold)}
+.tick{position:sticky;bottom:0;z-index:2;display:flex;margin:auto calc(-1*max(2vw,12px)) 0;padding-top:.75rem;background:linear-gradient(var(--orange) 0 .25rem,var(--gold) .25rem .5rem,var(--avo) .5rem .75rem,var(--cream) .75rem);color:var(--dark);font-weight:600;font-size:1.3rem}
+.tick b{flex:none;background:var(--red);color:var(--cream);padding:.45rem 1.2rem;font-family:var(--hd);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1}
+.tw{flex:1;overflow:hidden;white-space:nowrap}
+.run{display:inline-block;padding:.45rem 0 .45rem 100%;animation:run var(--dur,40s) linear infinite}
+@keyframes run{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.run{padding-left:1rem}}
+</style>
+<section class="view on" id="v-board" aria-label="Scoreboard"><div id="bview"></div></section>
+
+<style>
+.wrap{padding:1.1rem max(2vw,12px) 2rem;max-width:1600px;margin:0 auto}
+.wrap h1{font-size:2.4rem;margin:0 0 .2rem;color:var(--gold)}
+.lead{color:var(--dim);margin:0 0 .6rem;max-width:62rem}
+.step{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem 1rem;margin:1.3rem 0 .6rem;font-family:var(--hd);font-weight:800;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:1.5rem}
+.step span{font-family:Rubik,sans-serif;font-weight:400;font-size:.95rem;color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.7rem}
+.card{position:relative;display:block;width:100%;text-align:left;border:.14rem solid transparent;background:var(--grove);border-radius:1rem;padding:.7rem 1rem;min-height:max(56px,3.8rem);box-shadow:0 .2rem .5rem rgba(0,0,0,.3)}
+.card:focus{transform:scale(1.03)}
+.card b{display:block;font-family:var(--hd);font-weight:800;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:1.4rem;line-height:1.1;padding-right:3.4rem}
+.card small{display:block;color:var(--dim);font-size:.88rem}
+.card .pts{display:block;margin-top:.2rem;font-family:var(--hd);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:1.35rem;color:var(--gold)}
+.card.on{background:var(--cream);color:var(--dark)}.card.on small{color:#6b4a2a}
+.card.add{background:rgba(0,0,0,.2);border:.14rem dashed var(--gold);color:var(--gold)}
+.tag{position:absolute;top:.6rem;right:.7rem;font-weight:600;font-size:.9rem;background:var(--red);color:var(--cream);border-radius:99px;padding:.05rem .65rem}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.btn{border:.14rem solid var(--cream);background:transparent;border-radius:99px;padding:.35rem 1.3rem;min-height:max(48px,2.9rem);font-weight:600;font-size:1.1rem;white-space:nowrap}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:var(--dark)}
+.btn.lo{border-color:var(--line)}
+.btn.bad{border-color:var(--red);background:rgba(207,53,40,.18)}
+.btn:disabled{opacity:.4;cursor:default}
+.chip{border:.12rem solid var(--line);background:rgba(0,0,0,.25);border-radius:99px;padding:.3rem 1rem;min-height:max(48px,2.7rem);font-size:1rem}
+.chip.on{background:var(--gold);border-color:var(--gold);color:var(--dark);font-weight:600}
+.savebar{position:sticky;bottom:0;z-index:3;margin-top:1.2rem;padding:.75rem 1.1rem;background:var(--wood2);border:.14rem solid var(--gold);border-radius:1.1rem;display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;align-items:center;justify-content:space-between;font-size:1.15rem}
+.savebar b{color:var(--gold)}
+.lr{display:grid;grid-template-columns:6rem minmax(0,1fr) auto;gap:.8rem;align-items:center;padding:.4rem 0;border-top:1px solid var(--line)}
+.lr>span{color:var(--dim)}
+@media(max-width:600px){.lr{grid-template-columns:1fr auto}.lr>span{grid-column:1/-1}}
+</style>
+<section class="view" id="v-record" aria-label="Add a win"><div class="wrap" id="rview"></div></section>
+
+<style>
+.tform{display:grid;grid-template-columns:2fr 1.3fr 1.3fr auto;gap:.6rem;align-items:end;margin:.6rem 0 1rem}
+.tform.nf{grid-template-columns:minmax(0,26rem) auto}
+.tform label{display:grid;gap:.2rem;font-size:.85rem;color:var(--dim)}
+input[type=text]{width:100%;background:rgba(0,0,0,.3);border:.12rem solid var(--line);border-radius:.8rem;padding:.45rem .9rem;font-size:max(16px,1rem);min-height:max(48px,2.9rem);color:var(--cream)}
+input::placeholder{color:rgba(246,231,200,.45)}
+@media(max-width:760px){.tform,.tform.nf{grid-template-columns:1fr 1fr}.tform label:first-child{grid-column:1/-1}}
+</style>
+<section class="view" id="v-teams" aria-label="Teams"><div class="wrap" id="tview"></div></section>
+<section class="view" id="v-games" aria-label="Games"><div class="wrap" id="gview"></div></section>
+
+<style>
+.hint{padding:0 max(2vw,12px) 1.5rem;color:var(--dim);font-size:.85rem;max-width:1600px;margin:0 auto}
+body.on-board .hint{display:none}
+</style>
+<p class="hint">Remote: arrows move, OK selects, Back goes to the scoreboard, and 1 to 4 jump between tabs.</p>
+</main>
+
+<style>
+.dlg{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(20,10,2,.8);padding:1rem}
+.dlg.open{display:flex}
+.box{background:var(--wood2);border:.16rem solid var(--gold);border-radius:1.3rem;padding:1.3rem 1.5rem;width:100%;max-width:44rem;max-height:94vh;overflow:auto;box-shadow:0 1rem 3rem rgba(0,0,0,.6)}
+.box h2{margin:0 0 .4rem;font-size:2rem;color:var(--gold)}
+.box p{color:var(--dim)}
+.fld{margin:.75rem 0}
+.fld>span{display:block;font-size:.85rem;color:var(--dim);margin-bottom:.3rem}
+.fld small{color:var(--dim)}
+.big{font-family:var(--hd);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:2.3rem;color:var(--gold);line-height:1;margin-right:.4rem}
+.toast{position:fixed;left:50%;bottom:4.8rem;transform:translate(-50%,1rem);background:var(--cream);color:var(--dark);font-weight:600;padding:.65rem 1.2rem;border-radius:99px;border:.2rem solid var(--red);opacity:0;transition:.25s;z-index:30;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const KEY='beerlympics-v1', $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const players=t=>[t.p1,t.p2].filter(Boolean).join(' & ');
+const tm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const shortOf=n=>{const w=String(n).trim().split(/\s+/).filter(x=>!/^(beer|the|giant|bar)$/i.test(x));return (w[0]||String(n).trim()).slice(0,8)};
+const pl=n=>n+' pt'+(n===1?'':'s');
+
+// Who gets the points in a game. Winners score the game's points; nobody else scores.
+const HOW={one:'One team wins',side:'Winning side',last:'Last ones standing'};
+const HOWPICK={one:'Pick the team that won.',side:'Pick every team on the winning side.',last:'Pick the team or teams still standing at the end.'};
+const HOWDESC={one:'Head-to-head: the winning team gets the points.',side:'Relays like flip cup: every team on the winning side gets the points.',last:'Everyone-at-once games like rage cage: the last team or teams standing get the points.'};
+
+// [key, name, short, who gets the points, points per win, note]
+const CAT=[
+ ['pong','Beer Pong','Pong','one',3,'2v2 with a 10-cup rack.'],
+ ['ball','Beer Ball','Ball','one',2,'2v2. First team to finish both beers wins.'],
+ ['flip','Flip Cup','Flip','side',2,'Every team on the winning side gets the points.'],
+ ['cage','Rage Cage','Cage','last',3,'The last team or teams standing get the points.'],
+ ['corn','Cornhole','Corn','one',3,'2v2, first to 21.'],
+ ['kanjam','Kan Jam','KanJam','one',2,'2v2, first to 21.'],
+ ['die','Beer Die','Die','one',3,'2v2 snappa, first to 7.'],
+ ['civil','Civil War','Civil','one',2,'2v2, three cups per player, no turns.'],
+ ['bee','Beersbee','Bee','one',2,'Polish horseshoes, first to 21.'],
+ ['spike','Spikeball','Spike','one',3,'2v2, first to 21.'],
+ ['ladder','Ladder Golf','Ladder','one',2,'First to exactly 21.'],
+ ['qtrs','Quarters','Qtrs','one',2,'First team to sink 5 wins.'],
+ ['jenga','Giant Jenga','Jenga','one',2,'The team that topples the tower loses.'],
+ ['dizzy','Dizzy Bat Relay','Dizzy','side',2,'Every team on the winning side gets the points.'],
+ ['boat','Boat Race','Boat','side',2,'Relay chug race, side against side.'],
+ ['chand','Chandelier','Chand','last',3,'The last team or teams standing get the points.'],
+ ['trivia','Bar Trivia','Trivia','one',3,'One round, top score wins.']
+];
+const cat=k=>CAT.filter(c=>c[0]===k)[0];
+const mkGame=c=>({id:uid(),key:c[0],name:c[1],short:c[2],how:c[3],pts:c[4],note:c[5],arch:false});
+// A new tournament starts with no teams and the four starting games.
+const blank=()=>({name:'Beerlympics',teams:[],games:['pong','ball','flip','cage'].map(k=>mkGame(cat(k))),results:[],sample:false});
+// Older saves may still hold the sample tournament: drop its teams and results, keep games and name.
+const unsample=s=>s&&s.sample?Object.assign(s,{teams:[],results:[],sample:false}):s;
+
+function norm(o){
+ if(!o||!Array.isArray(o.teams)||!Array.isArray(o.games)||!Array.isArray(o.results)) return null;
+ const str=(v,d)=>typeof v==='string'?v:d, num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;
+ return {name:str(o.name,'Beerlympics'),sample:!!o.sample,
+  teams:o.teams.filter(t=>t&&t.id).map(t=>({id:String(t.id),name:str(t.name,'Team'),p1:str(t.p1,''),p2:str(t.p2,'')})),
+  games:o.games.filter(g=>g&&g.id).map(g=>{const c=cat(str(g.key,'')), old=!HOW[g.how];
+   return {id:String(g.id),key:str(g.key,''),name:str(g.name,'Game'),short:str(g.short,shortOf(str(g.name,'Game'))),
+    how:old?(c?c[3]:g.fmt==='ffa'?'last':'one'):g.how, pts:Math.max(0,Math.round(num(g.pts,c?c[4]:2))),
+    note:old&&c?c[5]:str(g.note,''), arch:!!g.arch};}),
+  results:o.results.filter(r=>r&&r.id).map(r=>({id:String(r.id),g:String(r.g),t:num(r.t,Date.now()),
+   w:Array.isArray(r.w)?r.w.map(String):Array.isArray(r.order)&&r.order.length?[String(r.order[0])]:[]})).filter(r=>r.w.length)};
+}
+
+let state=null, store='mem';
+try{const raw=localStorage.getItem(KEY); store='local'; if(raw) state=unsample(norm(JSON.parse(raw)));}catch(e){store='mem'}
+if(!state) state=blank();
+
+const gOf=id=>state.games.filter(g=>g.id===id)[0];
+const tOf=id=>state.teams.filter(t=>t.id===id)[0];
+const tName=id=>{const t=tOf(id);return t?t.name:'Removed team'};
+
+function table(results){
+ const m={}; state.teams.forEach(t=>m[t.id]={t:t,pts:0,wins:0,by:{}});
+ results.forEach(r=>{const g=gOf(r.g); if(!g) return; r.w.forEach(tid=>{const s=m[tid]; if(!s) return; s.pts+=g.pts; s.wins++; s.by[g.id]=(s.by[g.id]||0)+g.pts;});});
+ const a=Object.keys(m).map(k=>m[k]).sort((x,y)=>y.pts-x.pts||y.wins-x.wins||x.t.name.localeCompare(y.t.name));
+ a.forEach((s,i)=>{s.rank=i&&a[i-1].pts===s.pts&&a[i-1].wins===s.wins?a[i-1].rank:i+1});
+ return a;
+}
+function rText(r){
+ const g=gOf(r.g); if(!g) return null;
+ return g.name+': '+r.w.map(tName).join(', ')+(r.w.length>1?' win, +'+g.pts+' each':' wins, +'+g.pts);
+}
+
+/* ---------- Scoreboard ---------- */
+function rBoard(){
+ const rows=table(state.results), R=state.results, last=R[R.length-1], nG=state.games.filter(g=>!g.arch).length;
+ let h='<div class="bh"><h1 class="h">Standings</h1><p>'+rows.length+' team'+(rows.length===1?'':'s')+' · '+nG+' game'+(nG===1?'':'s')+' · '+R.length+' win'+(R.length===1?'':'s')+' recorded</p></div>';
+ if(!rows.length){
+  h+='<div class="empty"><h2 class="h">No teams yet</h2><p>Add teams of two and the board fills in.</p><button class="btn pri" data-k="b-add" data-go="teams">Add teams</button></div>';
+ } else {
+  const prev={}, just={};
+  if(last){ table(R.slice(0,-1)).forEach(s=>prev[s.t.id]=s.rank); const lg=gOf(last.g); if(lg) last.w.forEach(tid=>just[tid]=lg.pts); }
+  const top=rows[0].pts>0?rows[0].pts:1;
+  const gs=state.games.filter(g=>!g.arch||rows.some(s=>s.by[g.id]));
+  h+='<div class="board" id="board">'+rows.map(s=>{
+   const id=s.t.id; let mv='';
+   if(last&&prev[id]&&prev[id]!==s.rank){const d=prev[id]-s.rank; mv+='<span class="'+(d>0?'up':'dn')+'">'+(d>0?'▲':'▼')+Math.abs(d)+'</span>';}
+   if(just[id]>0) mv+='<span class="plus">+'+just[id]+'</span>';
+   return '<div class="lane'+(s.rank<=3&&s.pts>0?' g'+s.rank:'')+(id in just?' hot':'')+'"><div class="fill" style="width:'+Math.max(0,s.pts/top*100).toFixed(1)+'%"></div>'+
+    '<div class="rk h num">'+s.rank+'</div><div><div class="tn h">'+esc(s.t.name)+'</div><div class="pl">'+esc(players(s.t)||' ')+'</div></div>'+
+    '<div class="chips">'+gs.map(g=>'<span>'+esc(g.short)+'<b class="num">'+(s.by[g.id]||0)+'</b></span>').join('')+'</div>'+
+    '<div class="mv">'+mv+'</div><div class="tot h num">'+s.pts+'</div></div>';
+  }).join('')+'</div>';
+ }
+ h+=ticker(rows);
+ $('#bview').innerHTML=h;
+ fit();
+}
+function ticker(rows){
+ const items=state.results.slice(-6).reverse().map(rText).filter(Boolean);
+ state.games.filter(g=>!g.arch).forEach(g=>{let b=null; rows.forEach(s=>{const v=s.by[g.id]||0; if(v>0&&(!b||v>b.v)) b={n:s.t.name,v:v}}); if(b) items.push(g.name+' leader: '+b.n+' ('+b.v+')');});
+ const txt=items.length?items.join('     ★     '):'Merry Beerlympics! Wins show up here as they happen';
+ return '<div class="tick" id="tick"><b>Latest</b><div class="tw"><span class="run" style="--dur:'+Math.round(14+txt.length*.13)+'s">'+esc(txt)+'</span></div></div>';
+}
+function fit(){
+ if(view!=='board') return;
+ const bv=$('#bview'), rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
+ bv.style.minHeight=Math.max(0,innerHeight-$('.top').offsetHeight-rem*.8)+'px';
+ const b=$('#board'); if(!b) return;
+ const n=b.children.length, wide=innerWidth>760;
+ const cols=!wide?1:n>20?3:n>8?2:1, R=Math.ceil(n/cols), gap=.5*rem, tk=$('#tick');
+ const avail=innerHeight-(b.getBoundingClientRect().top+scrollY)-(tk?tk.offsetHeight:0)-rem*1.2;
+ let rh=wide?Math.min(rem*5.4,(avail-gap*(R-1))/R):rem*4.2; rh=Math.max(rh,wide?46:56);
+ b.style.setProperty('--rh',rh+'px');
+ b.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';
+ b.style.gridTemplateRows=cols>1?'repeat('+R+',auto)':'';
+ b.style.gridAutoFlow=cols>1?'column':'row';
+ b.classList.toggle('sm',rh<rem*3.3||cols>2||!wide);
+}
+
+/* ---------- Add a win ---------- */
+let rec={g:null,w:[]};
+function rRecord(){
+ const act=state.games.filter(g=>!g.arch);
+ let h='<h1 class="h">Add a win</h1>';
+ if(!state.teams.length||!act.length){
+  const nt=!state.teams.length;
+  h+='<p class="lead">'+(nt?'Add your teams first.':'Add a game first.')+'</p><button class="btn pri" data-k="r-need" data-go="'+(nt?'teams':'games')+'">'+(nt?'Go to teams':'Go to games')+'</button>';
+  $('#rview').innerHTML=h; return;
+ }
+ if(!gOf(rec.g)||gOf(rec.g).arch){rec.g=act[0].id;rec.w=[];}
+ const g=gOf(rec.g), w=rec.w.filter(id=>tOf(id));
+ h+='<div class="step">Game</div><div class="grid">'+act.map(x=>'<button class="card'+(x.id===g.id?' on':'')+'" data-k="rg-'+x.id+'" data-a="rgame" data-id="'+x.id+'"><b>'+esc(x.name)+'</b><small>'+HOW[x.how]+' · '+pl(x.pts)+'</small></button>').join('')+'</div>';
+ h+='<div class="step">Who won? <span>'+HOWPICK[g.how]+' Pick again to undo.</span></div>';
+ h+='<div class="grid">'+state.teams.map(t=>{const on=w.indexOf(t.id)>=0;
+  return '<button class="card'+(on?' on':'')+'" data-k="rt-'+t.id+'" data-a="rteam" data-id="'+t.id+'">'+(on?'<span class="tag">Win</span>':'')+'<b>'+esc(t.name)+'</b><small>'+esc(players(t)||'No players listed')+'</small></button>';}).join('')+'</div>';
+ const pv=w.length?w.map(id=>esc(tName(id))+' <b class="num">+'+g.pts+'</b>').join(' · '):(g.how==='one'?'Pick the winner above':'Pick the winners above');
+ h+='<div class="savebar"><div>'+esc(g.name)+': '+pv+'</div><div class="row"><button class="btn pri" data-k="r-save" data-a="rsave"'+(w.length?'':' disabled')+'>Save win</button><button class="btn lo" data-k="r-clear" data-a="rclear">Clear</button></div></div>';
+ const RW=state.results.slice(-12).reverse();
+ h+='<div class="step">Recent wins <span>Delete one if it went in wrong.</span></div>'+(RW.length?RW.map(r=>'<div class="lr"><span class="num">'+tm(r.t)+'</span><div>'+esc(rText(r)||'Game no longer exists')+'</div><button class="btn lo" data-k="ld-'+r.id+'" data-a="ldel" data-id="'+r.id+'">Delete</button></div>').join(''):'<p class="lead">Nothing yet.</p>');
+ $('#rview').innerHTML=h;
+}
+
+/* ---------- Teams ---------- */
+let td={name:'',p1:'',p2:''}, nd=null, tdd=null;
+function rTeams(){
+ const st={}; table(state.results).forEach(s=>st[s.t.id]=s);
+ const n=state.teams.length;
+ let h='<h1 class="h">Teams</h1><p class="lead">Teams of two. Pick a team to rename it or remove it.</p>';
+ h+='<form class="tform" id="tf" autocomplete="off"><label>Team name<input type="text" data-k="t-name" maxlength="40" value="'+esc(td.name)+'" placeholder="Team name"></label>'+
+  '<label>Player 1<input type="text" data-k="t-p1" maxlength="30" value="'+esc(td.p1)+'" placeholder="First player"></label>'+
+  '<label>Player 2<input type="text" data-k="t-p2" maxlength="30" value="'+esc(td.p2)+'" placeholder="Second player"></label>'+
+  '<div class="row"><button class="btn pri" type="submit" data-k="t-add">Add team</button></div></form>';
+ h+='<div class="step">'+n+' team'+(n===1?'':'s')+'</div>';
+ h+=n?'<div class="grid">'+state.teams.map(t=>{const s=st[t.id];
+  return '<button class="card" data-k="tc-'+t.id+'" data-a="topen" data-id="'+t.id+'"><b>'+esc(t.name)+'</b><small>'+esc(players(t)||'No players listed')+'</small><span class="pts num">'+pl(s.pts)+'</span></button>';}).join('')+'</div>'
+  :'<p class="lead">No teams yet. Add the first one above.</p>';
+ h+='<div class="step">Tournament</div><form class="tform nf" id="nf" autocomplete="off"><label>Name on the broadcast<input type="text" data-k="n-name" maxlength="40" value="'+esc(nd==null?state.name:nd)+'"></label>'+
+  '<div class="row"><button class="btn" type="submit" data-k="n-save">Save name</button><button class="btn bad" type="button" data-k="t-fresh" data-a="fresh">Start fresh</button></div></form>'+
+  '<p class="lead" style="font-size:.85rem">Start fresh removes every team and win and keeps your games.</p>';
+ $('#tview').innerHTML=h;
+}
+function saveTeam(){
+ const n=td.name.trim();
+ if(!n){toast('Give the team a name');focusK('t-name');return;}
+ state.teams.push({id:uid(),name:n,p1:td.p1.trim(),p2:td.p2.trim()}); toast('Added '+n);
+ td={name:'',p1:'',p2:''}; persist(); render(); focusK('t-name');
+}
+function rTeamDlg(){
+ return '<h2 class="h">'+esc(tName(tdd.id))+'</h2><form id="tdf" autocomplete="off">'+
+  '<div class="fld"><span>Team name</span><input type="text" data-k="d-name" maxlength="40" value="'+esc(tdd.name)+'"></div>'+
+  '<div class="fld"><span>Player 1</span><input type="text" data-k="d-p1" maxlength="30" value="'+esc(tdd.p1)+'"></div>'+
+  '<div class="fld"><span>Player 2</span><input type="text" data-k="d-p2" maxlength="30" value="'+esc(tdd.p2)+'"></div>'+
+  '<div class="row" style="margin-top:1rem"><button type="button" class="btn pri" data-k="d-save" data-a="tsave">Save</button><button type="button" class="btn bad" data-k="d-del" data-a="tdel" data-id="'+tdd.id+'">Remove team</button><button type="button" class="btn lo" data-k="d-cancel" data-a="dclose">Cancel</button></div></form>';
+}
+
+/* ---------- Games ---------- */
+function rGames(){
+ const act=state.games.filter(g=>!g.arch), arch=state.games.filter(g=>g.arch);
+ const keys=act.map(g=>g.key).filter(Boolean), bank=CAT.filter(c=>keys.indexOf(c[0])<0);
+ let h='<h1 class="h">Games</h1><p class="lead">Winners get the game\'s points and nobody else scores. Pick a game to change its points or remove it.</p>';
+ h+='<div class="step">In play</div>'+(act.length?'<div class="grid">'+act.map(g=>'<button class="card" data-k="gc-'+g.id+'" data-a="gopen" data-id="'+g.id+'"><b>'+esc(g.name)+'</b><small>'+HOW[g.how]+'</small><span class="pts num">'+pl(g.pts)+' per win</span></button>').join('')+'</div>':'<p class="lead">No games in play. Add one below.</p>');
+ if(arch.length) h+='<div class="step">Removed <span>Points already won in these still count.</span></div><div class="row">'+arch.map(g=>'<button class="chip" data-k="ga-'+g.id+'" data-a="grestore" data-id="'+g.id+'">Bring back '+esc(g.name)+'</button>').join('')+'</div>';
+ h+='<div class="step">Add a game <span>Pick one to add it.</span></div><div class="grid"><button class="card add" data-k="g-new" data-a="gnew"><b>+ Make your own</b><small>Name it, pick who wins, set the points</small></button>'+
+  bank.map(c=>'<button class="card" data-k="gb-'+c[0]+'" data-a="gadd" data-id="'+c[0]+'"><b>'+esc(c[1])+'</b><small>'+HOW[c[3]]+'</small><span class="pts num">'+pl(c[4])+' per win</span></button>').join('')+'</div>';
+ $('#gview').innerHTML=h;
+}
+function rGameDlg(g){
+ const n=state.results.filter(r=>r.g===g.id).length;
+ return '<h2 class="h">'+esc(g.name)+'</h2><p>'+HOWDESC[g.how]+'</p>'+
+  '<div class="row"><span class="big num">'+pl(g.pts)+' per win</span><button class="chip" data-k="gd-m" data-a="gpts" data-id="'+g.id+'" data-v="-1">−1</button><button class="chip" data-k="gd-p" data-a="gpts" data-id="'+g.id+'" data-v="1">+1</button></div>'+
+  (n?'<p>'+n+' win'+(n===1?'':'s')+' already recorded. Changing the points updates '+(n===1?'it':'them')+' too.</p>':'')+
+  '<div class="row" style="margin-top:1rem"><button class="btn pri" data-k="gd-done" data-a="dclose">Done</button><button class="btn bad" data-k="gd-del" data-a="gdel" data-id="'+g.id+'">Remove game</button></div>';
+}
+let ed=null;
+function rEd(){
+ const ch=(v)=>'<button type="button" class="chip'+(ed.how===v?' on':'')+'" data-k="eh-'+v+'" data-a="ehow" data-v="'+v+'">'+HOW[v]+'</button>';
+ return '<h2 class="h">Make your own game</h2><form id="ef" autocomplete="off">'+
+  '<div class="fld"><span>Name</span><input type="text" data-k="e-name" maxlength="40" value="'+esc(ed.name)+'" placeholder="Beer Darts"></div>'+
+  '<div class="fld"><span>Who gets the points</span><div class="row">'+ch('one')+ch('side')+ch('last')+'</div><small>'+HOWDESC[ed.how]+'</small></div>'+
+  '<div class="fld"><span>Points per win</span><div class="row"><span class="big num">'+pl(ed.pts)+'</span><button type="button" class="chip" data-k="ep-m" data-a="epts" data-v="-1">−1</button><button type="button" class="chip" data-k="ep-p" data-a="epts" data-v="1">+1</button></div></div>'+
+  '<div class="row" style="margin-top:1rem"><button type="button" class="btn pri" data-k="e-save" data-a="esave">Add game</button><button type="button" class="btn lo" data-k="e-cancel" data-a="dclose">Cancel</button></div></form>';
+}
+
+/* ---------- Views, focus, dialogs ---------- */
+const VIEWS=['board','record','teams','games'];
+const fromHash=()=>{const h=location.hash.slice(1); return h==='log'?'record':VIEWS.indexOf(h)>=0?h:null;};
+let view=fromHash()||'board';
+let dlgOpen=false, retK=null, dActs=[], pend=false;
+const byK=k=>document.querySelector('[data-k="'+k+'"]');
+const focK=()=>{const a=document.activeElement; return a&&a.dataset?a.dataset.k||null:null};
+function render(){
+ const k=focK(), a=document.activeElement, inMain=!!(a&&a.closest&&a.closest('main'));
+ ({board:rBoard,record:rRecord,teams:rTeams,games:rGames})[view]();
+ $('#ttl').textContent=state.name;
+ if(!dlgOpen&&inMain&&!(k&&focusK(k))) focusFirst();
+}
+function show(){
+ VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===view));
+ document.body.classList.toggle('on-board',view==='board');
+ Array.prototype.forEach.call(document.querySelectorAll('nav button'),b=>b.getAttribute('data-go')===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ scrollTo(0,0); render();
+}
+function go(v){ if(VIEWS.indexOf(v)<0) v='board'; view=v; if(location.hash!=='#'+v){try{location.hash=v}catch(e){}} show(); }
+addEventListener('hashchange',()=>{const h=fromHash(); if(h&&h!==view){view=h;show();focusK('nav-'+h);}});
+
+const FOC='button:not([disabled]),input';
+function cands(){
+ const root=dlgOpen?$('#box'):document;
+ return Array.prototype.filter.call(root.querySelectorAll(FOC),el=>el.getClientRects().length&&(dlgOpen||!el.closest('#dlg')));
+}
+function keepVisible(el){
+ if(dlgOpen){el.scrollIntoView({block:'nearest'});return;}
+ if(el.closest('.top')) return;
+ const q=el.getBoundingClientRect(), hh=$('.top').offsetHeight, sb=$('.savebar'), sbh=view==='record'&&sb&&!sb.contains(el)?sb.offsetHeight:0, tk=view==='board'&&$('#tick')?$('#tick').offsetHeight:0;
+ const bottom=innerHeight-Math.max(sbh,tk);
+ if(q.top<hh+10) scrollBy(0,q.top-hh-20); else if(q.bottom>bottom-10) scrollBy(0,q.bottom-bottom+30);
+}
+function focusK(k){const el=byK(k); if(el&&!el.disabled&&el.getClientRects().length){el.focus({preventScroll:true});keepVisible(el);return true;} return false;}
+function focusFirst(){
+ if(dlgOpen){const f=cands()[0]; if(f) f.focus(); return;}
+ if(view==='board'){focusK('nav-board');return;}
+ const v=$('#v-'+view), el=Array.prototype.filter.call(v.querySelectorAll(FOC),x=>x.getClientRects().length)[0];
+ if(el){el.focus({preventScroll:true});keepVisible(el);} else focusK('nav-'+view);
+}
+// Spatial navigation for a TV remote: move to the nearest control in the pressed direction.
+function move(d){
+ const list=cands(), cur=document.activeElement;
+ if(!list.length) return;
+ if(!cur||list.indexOf(cur)<0){focusFirst();return;}
+ // Down from the tabs lands on the first control of the screen, not whatever sits under the tab.
+ if(d==='d'&&!dlgOpen&&cur.closest('.top')){const el=Array.prototype.filter.call($('#v-'+view).querySelectorAll(FOC),x=>x.getClientRects().length)[0]; if(el){el.focus({preventScroll:true});keepVisible(el);} return;}
+ const r=cur.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+ let best=null, bs=Infinity;
+ list.forEach(el=>{
+  if(el===cur) return;
+  const q=el.getBoundingClientRect(), ex=q.left+q.width/2, ey=q.top+q.height/2; let main,gap,off;
+  if(d==='l'||d==='r'){ if((d==='r'?ex-cx:cx-ex)<=1) return; main=d==='r'?q.left-r.right:r.left-q.right; gap=Math.max(0,Math.max(q.top,r.top)-Math.min(q.bottom,r.bottom)); off=Math.abs(ey-cy); }
+  else { if((d==='d'?ey-cy:cy-ey)<=1) return; main=d==='d'?q.top-r.bottom:r.top-q.bottom; gap=Math.max(0,Math.max(q.left,r.left)-Math.min(q.right,r.right)); off=Math.abs(ex-cx); }
+  const s=Math.max(0,main)+gap*3+off*.2;
+  if(s<bs){bs=s;best=el;}
+ });
+ // Up into the header always lands on the current tab, so OK never switches screens by surprise.
+ if(best&&!dlgOpen&&best.closest('.top')&&!cur.closest('.top')) best=byK('nav-'+view)||best;
+ if(best){best.focus({preventScroll:true});keepVisible(best);}
+}
+function openDlg(html,fk){
+ if(!dlgOpen) retK=focK();
+ $('#box').innerHTML=html; $('#dlg').classList.add('open'); dlgOpen=true;
+ if(!(fk&&focusK(fk))){const f=cands()[0]; if(f) f.focus();}
+}
+function reBox(html){const k=focK(); $('#box').innerHTML=html; if(!(k&&focusK(k))){const f=cands()[0]; if(f) f.focus();}}
+function closeDlg(){
+ $('#dlg').classList.remove('open'); dlgOpen=false; ed=null; tdd=null; dActs=[];
+ if(pend){pend=false;render();}
+ if(!(retK&&focusK(retK))) focusFirst();
+}
+function ask(title,body,btn,fn){
+ dActs=[fn];
+ openDlg('<h2 class="h">'+esc(title)+'</h2><p>'+esc(body)+'</p><div class="row"><button class="btn pri" data-k="d-ok" data-a="dact" data-id="0">'+esc(btn)+'</button><button class="btn lo" data-k="d-no" data-a="dclose">Cancel</button></div>','d-no');
+}
+function done(msg){closeDlg();persist();render();if(msg)toast(msg);}
+let tt=null;
+function toast(m){const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),3000);}
+
+/* ---------- Actions ---------- */
+const A={
+ rgame:id=>{if(rec.g!==id){rec.g=id;rec.w=[];} render(); if(state.teams[0]) focusK('rt-'+state.teams[0].id);},
+ rteam:id=>{const g=gOf(rec.g), i=rec.w.indexOf(id);
+  if(i>=0) rec.w.splice(i,1); else if(g&&g.how==='one') rec.w=[id]; else rec.w.push(id);
+  render(); if(g&&g.how==='one'&&rec.w.length) focusK('r-save');},
+ rsave:()=>{const g=gOf(rec.g), w=rec.w.filter(x=>tOf(x));
+  if(!g||!w.length) return;
+  state.results.push({id:uid(),g:g.id,t:Date.now(),w:w}); rec.w=[]; persist();
+  go('board'); focusK('nav-board');
+  toast(w.map(tName).join(', ')+' +'+g.pts+(w.length>1?' each':'')+'. Press 2 to add another win.');},
+ rclear:()=>{rec.w=[];render();},
+ ldel:id=>{const r=state.results.filter(x=>x.id===id)[0]; if(!r) return;
+  ask('Delete this win?',rText(r)||'This win','Delete win',()=>{state.results=state.results.filter(x=>x.id!==id);done('Win deleted');});},
+ topen:id=>{const t=tOf(id); if(!t) return; tdd={id:id,name:t.name,p1:t.p1,p2:t.p2}; openDlg(rTeamDlg(),'d-save');},
+ tsave:()=>{const t=tOf(tdd.id), n=tdd.name.trim(); if(!t) return closeDlg();
+  if(!n){toast('Give the team a name');focusK('d-name');return;}
+  t.name=n; t.p1=tdd.p1.trim(); t.p2=tdd.p2.trim(); done('Saved '+n);},
+ tdel:id=>{const t=tOf(id); if(!t) return;
+  ask('Remove '+t.name+'?','They come off the scoreboard.','Remove team',()=>{state.teams=state.teams.filter(x=>x.id!==id); done('Removed '+t.name);});},
+ fresh:()=>ask('Start fresh?','This removes all '+state.teams.length+' teams and '+state.results.length+' wins. Your games stay.','Start fresh',()=>{state.teams=[];state.results=[];state.sample=false;rec.w=[];done('Clean slate. Add your teams.');}),
+ gopen:id=>{const g=gOf(id); if(g) openDlg(rGameDlg(g),'gd-done');},
+ gpts:(id,v)=>{const g=gOf(id); if(!g) return; g.pts=Math.max(1,Math.min(50,g.pts+(+v))); persist(); render(); reBox(rGameDlg(g));},
+ gdel:id=>{const g=gOf(id); if(!g) return; const n=state.results.filter(r=>r.g===id).length;
+  ask('Remove '+g.name+'?',n?'Points already won in it stay on the board.':g.key?'You can add it back from the list any time.':'Made-up games are gone once removed.','Remove game',
+   ()=>{if(n) g.arch=true; else state.games=state.games.filter(x=>x.id!==id); done('Removed '+g.name);});},
+ grestore:id=>{const g=gOf(id); if(!g) return; g.arch=false; persist(); render(); toast(g.name+' is back in play'); focusK('gc-'+id);},
+ gadd:k=>{const c=cat(k); if(!c) return; const g=mkGame(c); state.games.push(g); persist(); render(); toast('Added '+g.name+': '+pl(g.pts)+' per win'); focusK('gc-'+g.id);},
+ gnew:()=>{ed={name:'',how:'one',pts:2}; openDlg(rEd(),'e-name');},
+ ehow:(i,v)=>{ed.how=v; reBox(rEd());},
+ epts:(i,v)=>{ed.pts=Math.max(1,Math.min(50,ed.pts+(+v))); reBox(rEd());},
+ esave:()=>{const name=ed.name.trim(); if(!name){toast('Name the game first');focusK('e-name');return;}
+  const g={id:uid(),key:'',name:name,short:shortOf(name),how:ed.how,pts:ed.pts,note:'',arch:false};
+  state.games.push(g); done('Added '+name+': '+pl(g.pts)+' per win'); focusK('gc-'+g.id);},
+ dact:i=>{const f=dActs[+i]; if(f) f();},
+ dclose:()=>closeDlg()
+};
+
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-a],[data-go]'); if(!el) return;
+ if(el.dataset.go){go(el.dataset.go); if(!el.closest('nav')) focusFirst(); return;}
+ const f=A[el.dataset.a]; if(f) f(el.dataset.id,el.dataset.v,el);
+});
+document.addEventListener('input',e=>{
+ const k=e.target.dataset&&e.target.dataset.k, v=e.target.value; if(!k) return;
+ if(k==='t-name')td.name=v; else if(k==='t-p1')td.p1=v; else if(k==='t-p2')td.p2=v; else if(k==='n-name')nd=v;
+ else if(tdd&&k==='d-name')tdd.name=v; else if(tdd&&k==='d-p1')tdd.p1=v; else if(tdd&&k==='d-p2')tdd.p2=v;
+ else if(ed&&k==='e-name')ed.name=v;
+});
+document.addEventListener('submit',e=>{
+ e.preventDefault(); const f=e.target, a=document.activeElement, k=a&&a.dataset?a.dataset.k:'';
+ if(f.id==='tf'){const ks=['t-name','t-p1','t-p2'], fs=['name','p1','p2'], i=ks.indexOf(k);
+  if(i>=0&&i<2&&td.name.trim()&&!td[fs[i+1]].trim()){focusK(ks[i+1]);return;}
+  saveTeam();}
+ else if(f.id==='nf'){state.name=(nd==null?state.name:nd).trim()||'Beerlympics'; nd=null; persist(); render(); toast('Name saved');}
+ else move('d');
+});
+document.addEventListener('focusout',e=>{
+ if(pend&&e.target.tagName==='INPUT') setTimeout(()=>{const a=document.activeElement; if(pend&&!dlgOpen&&!(a&&a.tagName==='INPUT')){pend=false;render();}},60);
+});
+document.addEventListener('keydown',e=>{
+ const k=e.key, c=e.keyCode, a=document.activeElement, typing=!!(a&&a.tagName==='INPUT');
+ const d={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',Up:'u',Down:'d',Left:'l',Right:'r'}[k]||{37:'l',38:'u',39:'r',40:'d'}[c];
+ if(d){
+  if(typing&&(d==='l'||d==='r')){const s=a.selectionStart, en=a.selectionEnd, L=a.value.length; if(!(s===en&&((d==='l'&&s===0)||(d==='r'&&s===L)))) return;}
+  e.preventDefault(); move(d); return;
+ }
+ const back=k==='Escape'||k==='Esc'||k==='GoBack'||k==='BrowserBack'||c===461||c===10009||(k==='Backspace'&&!typing);
+ if(back){ if(dlgOpen){e.preventDefault();closeDlg();} else if(view!=='board'){e.preventDefault();go('board');focusK('nav-board');} return; }
+ if(typing||e.ctrlKey||e.metaKey||e.altKey) return;
+ const v={'1':'board','2':'record','3':'teams','4':'games'}[k]||{403:'board',404:'record',405:'teams',406:'games'}[c];
+ if(v&&!dlgOpen){e.preventDefault();go(v);focusK('nav-'+v);}
+});
+
+/* ---------- Saving: this screen, plus live sync where the artifact database is available ---------- */
+const SY={mem:'Not saved: storage blocked',local:'Saved on this screen',wait:'Connecting…',sync:'Live sync on',ro:'View only'};
+function setSync(s){$('#sync').textContent=SY[s]||SY.local;}
+let ref=null, canW=true, writing=false, dirty=false, wt=null, retried=false;
+function persist(){
+ const s=JSON.stringify(state);
+ try{localStorage.setItem(KEY,s);}catch(e){}
+ if(ref&&canW){dirty=true;clearTimeout(wt);wt=setTimeout(flush,250);}
+}
+async function flush(){
+ if(writing||!dirty||!ref) return;
+ writing=true; dirty=false;
+ try{await ref.set({s:JSON.stringify(state),at:Date.now()}); retried=false; setSync('sync');}
+ catch(e){const c=e&&e.code;
+  if(c==='invalid_argument'){canW=false;setSync('ro');toast('You can view this board but not change the shared copy');}
+  else if(c==='unavailable'&&!retried){retried=true;dirty=true;writing=false;setTimeout(flush,600+Math.random()*900);return;}
+  else if(c==='quota_exceeded'){toast('Sync storage is full, so changes stay on this screen');setSync(store);}
+  else setSync(store);}
+ writing=false;
+ if(dirty){clearTimeout(wt);wt=setTimeout(flush,250);}
+}
+(async()=>{
+ let db=null;
+ try{db=window.claude&&typeof window.claude.use==='function'?await window.claude.use('db'):null;}catch(e){db=null;}
+ if(!db) return;
+ try{ref=db.doc('tournament/main');}catch(e){return;}
+ setSync('wait');
+ const lt=setTimeout(()=>setSync(store),10000);
+ ref.onSnapshot(snap=>{
+  if(!snap.metadata.fromCache) clearTimeout(lt);
+  setSync(canW?'sync':'ro');
+  if(!snap.exists||snap.metadata.hasPendingWrites) return;
+  const d=snap.data(); if(!d||typeof d.s!=='string'||d.s===JSON.stringify(state)) return;
+  let st=null; try{st=unsample(norm(JSON.parse(d.s)));}catch(e){}
+  if(!st) return;
+  state=st; try{localStorage.setItem(KEY,d.s);}catch(e){}
+  const a=document.activeElement;
+  if(dlgOpen||(a&&a.tagName==='INPUT')) pend=true; else render();
+ },()=>{clearTimeout(lt);ref=null;setSync(store);});
+})();
+
+/* ---------- Start ---------- */
+setSync(store);
+const ck=()=>{$('#clock').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});};
+ck(); setInterval(ck,15000);
+const tip=()=>{$('#tip').hidden=document.hasFocus();};
+addEventListener('focus',tip); addEventListener('blur',tip); setInterval(tip,1500); tip();
+let rt=null; addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(fit,120);});
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
+show();
+focusK('nav-'+view);
+}
+</script>
+</body>
+</html>
