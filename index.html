@@ -131,12 +131,19 @@ nav button[aria-current=page]{background:var(--red);border-color:var(--red)}
 <section class="view" id="v-record" aria-label="Add a win"><div class="wrap" id="rview"></div></section>
 
 <style>
-.tform{display:grid;grid-template-columns:2fr 1.3fr 1.3fr auto;gap:.6rem;align-items:end;margin:.6rem 0 1rem}
-.tform.nf{grid-template-columns:minmax(0,26rem) auto}
-.tform label{display:grid;gap:.2rem;font-size:.85rem;color:var(--dim)}
-input[type=text]{width:100%;background:rgba(0,0,0,.3);border:.12rem solid var(--line);border-radius:.8rem;padding:.45rem .9rem;font-size:max(16px,1rem);min-height:max(48px,2.9rem);color:var(--cream)}
-input::placeholder{color:rgba(246,231,200,.45)}
-@media(max-width:760px){.tform,.tform.nf{grid-template-columns:1fr 1fr}.tform label:first-child{grid-column:1/-1}}
+.kbf{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.6rem;margin:.4rem 0 1rem}
+.kfield{display:block;width:100%;text-align:left;background:rgba(0,0,0,.32);border:.14rem solid var(--line);border-radius:.8rem;padding:.35rem .9rem;min-height:max(56px,3.4rem)}
+.kfield span{display:block;font-size:.8rem;color:var(--dim)}
+.kfield b{font-size:1.45rem;font-weight:600}
+.kfield.on{border-color:var(--gold);background:rgba(242,182,50,.12)}
+.caret{display:inline-block;width:.14rem;height:1.1em;background:var(--gold);vertical-align:-.15em;margin-left:.08rem;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.kr{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;margin-bottom:.4rem}
+.key{min-width:max(44px,2.9rem);min-height:max(44px,2.9rem);border-radius:.6rem;border:.12rem solid var(--line);background:var(--grove);font-weight:600;font-size:1.15rem;padding:0 .4rem}
+.key.wide{padding:0 1.2rem}
+.key:focus{background:var(--gold);color:var(--dark)}
+.setrow{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem}
+.setrow .h{font-size:1.5rem;color:var(--gold)}
 </style>
 <section class="view" id="v-teams" aria-label="Teams"><div class="wrap" id="tview"></div></section>
 <section class="view" id="v-games" aria-label="Games"><div class="wrap" id="gview"></div></section>
@@ -170,6 +177,7 @@ const KEY='beerlympics-v1', $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const uid=()=>Math.random().toString(36).slice(2,10);
 const players=t=>[t.p1,t.p2].filter(Boolean).join(' & ');
+const tn=t=>players(t)||t.name||'Team';
 const tm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 const shortOf=n=>{const w=String(n).trim().split(/\s+/).filter(x=>!/^(beer|the|giant|bar)$/i.test(x));return (w[0]||String(n).trim()).slice(0,8)};
 const pl=n=>n+' pt'+(n===1?'':'s');
@@ -202,15 +210,22 @@ const CAT=[
 const cat=k=>CAT.filter(c=>c[0]===k)[0];
 const mkGame=c=>({id:uid(),key:c[0],name:c[1],short:c[2],how:c[3],pts:c[4],note:c[5],arch:false});
 // A new tournament starts with no teams and the four starting games.
-const blank=()=>({name:'Beerlympics',teams:[],games:['pong','ball','flip','cage'].map(k=>mkGame(cat(k))),results:[],sample:false});
+const blank=()=>({name:'Beerlympics',teams:[],games:['pong','ball','flip','cage'].map(k=>mkGame(cat(k))),results:[],sample:false,seedV:0});
 // Older saves may still hold the sample tournament: drop its teams and results, keep games and name.
+const SEED=[['Abel','Katelyn'],['Dan','Caroline'],['Kevin','Maise'],['Aidan','Anna'],['Max','Deli'],['Colin','Karie'],['Sam','Kathrine']], SEEDV=1;
+function seed(s){
+ if(!s||s.seedV>=SEEDV) return s;
+ const have=s.teams.map(t=>tn(t).toLowerCase());
+ SEED.forEach((p,i)=>{if(have.indexOf(p.join(' & ').toLowerCase())<0) s.teams.push({id:'seed'+i,name:'',p1:p[0],p2:p[1]});});
+ s.seedV=SEEDV; return s;
+}
 const unsample=s=>s&&s.sample?Object.assign(s,{teams:[],results:[],sample:false}):s;
 
 function norm(o){
  if(!o||!Array.isArray(o.teams)||!Array.isArray(o.games)||!Array.isArray(o.results)) return null;
  const str=(v,d)=>typeof v==='string'?v:d, num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;
- return {name:str(o.name,'Beerlympics'),sample:!!o.sample,
-  teams:o.teams.filter(t=>t&&t.id).map(t=>({id:String(t.id),name:str(t.name,'Team'),p1:str(t.p1,''),p2:str(t.p2,'')})),
+ return {name:str(o.name,'Beerlympics'),sample:!!o.sample,seedV:num(o.seedV,0),
+  teams:o.teams.filter(t=>t&&t.id).map(t=>({id:String(t.id),name:str(t.name,''),p1:str(t.p1,''),p2:str(t.p2,'')})),
   games:o.games.filter(g=>g&&g.id).map(g=>{const c=cat(str(g.key,'')), old=!HOW[g.how];
    return {id:String(g.id),key:str(g.key,''),name:str(g.name,'Game'),short:str(g.short,shortOf(str(g.name,'Game'))),
     how:old?(c?c[3]:g.fmt==='ffa'?'last':'one'):g.how, pts:Math.max(0,Math.round(num(g.pts,c?c[4]:2))),
@@ -222,15 +237,16 @@ function norm(o){
 let state=null, store='mem';
 try{const raw=localStorage.getItem(KEY); store='local'; if(raw) state=unsample(norm(JSON.parse(raw)));}catch(e){store='mem'}
 if(!state) state=blank();
+if(state.seedV<SEEDV){seed(state); try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 
 const gOf=id=>state.games.filter(g=>g.id===id)[0];
 const tOf=id=>state.teams.filter(t=>t.id===id)[0];
-const tName=id=>{const t=tOf(id);return t?t.name:'Removed team'};
+const tName=id=>{const t=tOf(id);return t?tn(t):'Removed team'};
 
 function table(results){
  const m={}; state.teams.forEach(t=>m[t.id]={t:t,pts:0,wins:0,by:{}});
  results.forEach(r=>{const g=gOf(r.g); if(!g) return; r.w.forEach(tid=>{const s=m[tid]; if(!s) return; s.pts+=g.pts; s.wins++; s.by[g.id]=(s.by[g.id]||0)+g.pts;});});
- const a=Object.keys(m).map(k=>m[k]).sort((x,y)=>y.pts-x.pts||y.wins-x.wins||x.t.name.localeCompare(y.t.name));
+ const a=Object.keys(m).map(k=>m[k]).sort((x,y)=>y.pts-x.pts||y.wins-x.wins||tn(x.t).localeCompare(tn(y.t)));
  a.forEach((s,i)=>{s.rank=i&&a[i-1].pts===s.pts&&a[i-1].wins===s.wins?a[i-1].rank:i+1});
  return a;
 }
@@ -255,7 +271,7 @@ function rBoard(){
    if(last&&prev[id]&&prev[id]!==s.rank){const d=prev[id]-s.rank; mv+='<span class="'+(d>0?'up':'dn')+'">'+(d>0?'▲':'▼')+Math.abs(d)+'</span>';}
    if(just[id]>0) mv+='<span class="plus">+'+just[id]+'</span>';
    return '<div class="lane'+(s.rank<=3&&s.pts>0?' g'+s.rank:'')+(id in just?' hot':'')+'"><div class="fill" style="width:'+Math.max(0,s.pts/top*100).toFixed(1)+'%"></div>'+
-    '<div class="rk h num">'+s.rank+'</div><div><div class="tn h">'+esc(s.t.name)+'</div><div class="pl">'+esc(players(s.t)||' ')+'</div></div>'+
+    '<div class="rk h num">'+s.rank+'</div><div><div class="tn h">'+esc(tn(s.t))+'</div><div class="pl">'+s.wins+' win'+(s.wins===1?'':'s')+'</div></div>'+
     '<div class="chips">'+gs.map(g=>'<span>'+esc(g.short)+'<b class="num">'+(s.by[g.id]||0)+'</b></span>').join('')+'</div>'+
     '<div class="mv">'+mv+'</div><div class="tot h num">'+s.pts+'</div></div>';
   }).join('')+'</div>';
@@ -301,7 +317,7 @@ function rRecord(){
  h+='<div class="step">Game</div><div class="grid">'+act.map(x=>'<button class="card'+(x.id===g.id?' on':'')+'" data-k="rg-'+x.id+'" data-a="rgame" data-id="'+x.id+'"><b>'+esc(x.name)+'</b><small>'+HOW[x.how]+' · '+pl(x.pts)+'</small></button>').join('')+'</div>';
  h+='<div class="step">Who won? <span>'+HOWPICK[g.how]+' Pick again to undo.</span></div>';
  h+='<div class="grid">'+state.teams.map(t=>{const on=w.indexOf(t.id)>=0;
-  return '<button class="card'+(on?' on':'')+'" data-k="rt-'+t.id+'" data-a="rteam" data-id="'+t.id+'">'+(on?'<span class="tag">Win</span>':'')+'<b>'+esc(t.name)+'</b><small>'+esc(players(t)||'No players listed')+'</small></button>';}).join('')+'</div>';
+  return '<button class="card'+(on?' on':'')+'" data-k="rt-'+t.id+'" data-a="rteam" data-id="'+t.id+'">'+(on?'<span class="tag">Win</span>':'')+'<b>'+esc(tn(t))+'</b></button>';}).join('')+'</div>';
  const pv=w.length?w.map(id=>esc(tName(id))+' <b class="num">+'+g.pts+'</b>').join(' · '):(g.how==='one'?'Pick the winner above':'Pick the winners above');
  h+='<div class="savebar"><div>'+esc(g.name)+': '+pv+'</div><div class="row"><button class="btn pri" data-k="r-save" data-a="rsave"'+(w.length?'':' disabled')+'>Save win</button><button class="btn lo" data-k="r-clear" data-a="rclear">Clear</button></div></div>';
  const RW=state.results.slice(-12).reverse();
@@ -310,39 +326,46 @@ function rRecord(){
 }
 
 /* ---------- Teams ---------- */
-let td={name:'',p1:'',p2:''}, nd=null, tdd=null;
 function rTeams(){
  const st={}; table(state.results).forEach(s=>st[s.t.id]=s);
  const n=state.teams.length;
- let h='<h1 class="h">Teams</h1><p class="lead">Teams of two. Pick a team to rename it or remove it.</p>';
- h+='<form class="tform" id="tf" autocomplete="off"><label>Team name<input type="text" data-k="t-name" maxlength="40" value="'+esc(td.name)+'" placeholder="Team name"></label>'+
-  '<label>Player 1<input type="text" data-k="t-p1" maxlength="30" value="'+esc(td.p1)+'" placeholder="First player"></label>'+
-  '<label>Player 2<input type="text" data-k="t-p2" maxlength="30" value="'+esc(td.p2)+'" placeholder="Second player"></label>'+
-  '<div class="row"><button class="btn pri" type="submit" data-k="t-add">Add team</button></div></form>';
- h+='<div class="step">'+n+' team'+(n===1?'':'s')+'</div>';
- h+=n?'<div class="grid">'+state.teams.map(t=>{const s=st[t.id];
-  return '<button class="card" data-k="tc-'+t.id+'" data-a="topen" data-id="'+t.id+'"><b>'+esc(t.name)+'</b><small>'+esc(players(t)||'No players listed')+'</small><span class="pts num">'+pl(s.pts)+'</span></button>';}).join('')+'</div>'
-  :'<p class="lead">No teams yet. Add the first one above.</p>';
- h+='<div class="step">Tournament</div><form class="tform nf" id="nf" autocomplete="off"><label>Name on the broadcast<input type="text" data-k="n-name" maxlength="40" value="'+esc(nd==null?state.name:nd)+'"></label>'+
-  '<div class="row"><button class="btn" type="submit" data-k="n-save">Save name</button><button class="btn bad" type="button" data-k="t-fresh" data-a="fresh">Start fresh</button></div></form>'+
-  '<p class="lead" style="font-size:.85rem">Start fresh removes every team and win and keeps your games.</p>'+
+ let h='<h1 class="h">Teams</h1><p class="lead">Teams of two. Pick a team to change the names or remove it.</p>';
+ h+='<div class="step">'+n+' team'+(n===1?'':'s')+'</div><div class="grid"><button class="card add" data-k="t-add" data-a="tadd"><b>+ Add a team</b><small>Type the two names with the remote</small></button>'+
+  state.teams.map(t=>{const s=st[t.id];
+  return '<button class="card" data-k="tc-'+t.id+'" data-a="topen" data-id="'+t.id+'"><b>'+esc(tn(t))+'</b><span class="pts num">'+pl(s.pts)+'</span></button>';}).join('')+'</div>';
+ h+='<div class="step">Tournament</div><div class="setrow"><span class="h">'+esc(state.name)+'</span><button class="btn" data-k="n-edit" data-a="nedit">Rename</button><button class="btn bad" data-k="t-fresh" data-a="fresh">Start fresh</button></div>'+
+  '<p class="lead" style="font-size:.85rem;margin-top:.5rem">Start fresh removes every team and win and keeps your games.</p>'+
   '<div class="step">TV screen <span>Space at the top so the TV\'s address bar doesn\'t cover anything. Saved on this screen only.</span></div><div class="row">'+
   Object.keys(BEZ).map(k=>'<button class="chip'+(bez===k?' on':'')+'" data-k="bz-'+k+'" data-a="bezel" data-v="'+k+'">'+BEZ[k][0]+'</button>').join('')+'</div>';
  $('#tview').innerHTML=h;
 }
-function saveTeam(){
- const n=td.name.trim();
- if(!n){toast('Give the team a name');focusK('t-name');return;}
- state.teams.push({id:uid(),name:n,p1:td.p1.trim(),p2:td.p2.trim()}); toast('Added '+n);
- td={name:'',p1:'',p2:''}; persist(); render(); focusK('t-name');
+function rTeamDlg(t){
+ const s=table(state.results).filter(x=>x.t.id===t.id)[0];
+ return '<h2 class="h">'+esc(tn(t))+'</h2><p>'+pl(s?s.pts:0)+' · '+(s?s.wins:0)+' win'+(s&&s.wins===1?'':'s')+'</p>'+
+  '<div class="row" style="margin-top:1rem"><button class="btn pri" data-k="d-names" data-a="tnames" data-id="'+t.id+'">Change names</button><button class="btn bad" data-k="d-del" data-a="tdel" data-id="'+t.id+'">Remove team</button><button class="btn lo" data-k="d-cancel" data-a="dclose">Cancel</button></div>';
 }
-function rTeamDlg(){
- return '<h2 class="h">'+esc(tName(tdd.id))+'</h2><form id="tdf" autocomplete="off">'+
-  '<div class="fld"><span>Team name</span><input type="text" data-k="d-name" maxlength="40" value="'+esc(tdd.name)+'"></div>'+
-  '<div class="fld"><span>Player 1</span><input type="text" data-k="d-p1" maxlength="30" value="'+esc(tdd.p1)+'"></div>'+
-  '<div class="fld"><span>Player 2</span><input type="text" data-k="d-p2" maxlength="30" value="'+esc(tdd.p2)+'"></div>'+
-  '<div class="row" style="margin-top:1rem"><button type="button" class="btn pri" data-k="d-save" data-a="tsave">Save</button><button type="button" class="btn bad" data-k="d-del" data-a="tdel" data-id="'+tdd.id+'">Remove team</button><button type="button" class="btn lo" data-k="d-cancel" data-a="dclose">Cancel</button></div></form>';
+
+/* On-screen keyboard: TV browsers often won't show their own keyboard. Works with arrows + OK, or a real keyboard. */
+let kb=null;
+const KROWS=['QWERTYUIOP','ASDFGHJKL\'','ZXCVBNM-.'];
+function openKb(title,labels,values,ok,doneFn){
+ kb={title:title,fields:labels.map((l,i)=>({label:l,v:values[i]||''})),f:0,ok:ok,done:doneFn};
+ openDlg(rKb(),'kk-81');
 }
+function rKb(){
+ const key=c=>'<button class="key" data-k="kk-'+c.charCodeAt(0)+'" data-a="kkey" data-v="'+esc(c)+'">'+esc(c)+'</button>';
+ return '<h2 class="h">'+esc(kb.title)+'</h2><div class="kbf">'+kb.fields.map((f,i)=>'<button class="kfield'+(i===kb.f?' on':'')+'" data-k="kf-'+i+'" data-a="kfield" data-v="'+i+'"><span>'+esc(f.label)+'</span><b>'+esc(f.v)+(i===kb.f?'<i class="caret"></i>':'')+'</b></button>').join('')+'</div>'+
+  KROWS.map(r=>'<div class="kr">'+r.split('').map(key).join('')+'</div>').join('')+
+  '<div class="kr"><button class="key wide" data-k="k-space" data-a="kspace">Space</button><button class="key wide" data-k="k-del" data-a="kdel">⌫ Delete</button>'+(kb.fields.length>1?'<button class="key wide" data-k="k-next" data-a="knext">Next name ▸</button>':'')+'</div>'+
+  '<div class="row" style="margin-top:1rem;justify-content:center"><button class="btn pri" data-k="k-ok" data-a="kok">'+esc(kb.ok)+'</button><button class="btn lo" data-k="k-cancel" data-a="dclose">Cancel</button></div>';
+}
+function kType(ch){
+ const f=kb.fields[kb.f]; if(f.v.length>=24) return;
+ const prev=f.v.slice(-1), cap=!f.v||prev===' '||prev==='-';
+ f.v+=/[a-z]/i.test(ch)?(cap?ch.toUpperCase():ch.toLowerCase()):ch;
+ reBox(rKb());
+}
+const kVals=()=>kb.fields.map(f=>f.v.trim());
 
 /* ---------- Games ---------- */
 function rGames(){
@@ -365,11 +388,11 @@ function rGameDlg(g){
 let ed=null;
 function rEd(){
  const ch=(v)=>'<button type="button" class="chip'+(ed.how===v?' on':'')+'" data-k="eh-'+v+'" data-a="ehow" data-v="'+v+'">'+HOW[v]+'</button>';
- return '<h2 class="h">Make your own game</h2><form id="ef" autocomplete="off">'+
-  '<div class="fld"><span>Name</span><input type="text" data-k="e-name" maxlength="40" value="'+esc(ed.name)+'" placeholder="Beer Darts"></div>'+
+ return '<h2 class="h">Make your own game</h2><div>'+
+  '<p>'+esc(ed.name)+'</p>'+
   '<div class="fld"><span>Who gets the points</span><div class="row">'+ch('one')+ch('side')+ch('last')+'</div><small>'+HOWDESC[ed.how]+'</small></div>'+
   '<div class="fld"><span>Points per win</span><div class="row"><span class="big num">'+pl(ed.pts)+'</span><button type="button" class="chip" data-k="ep-m" data-a="epts" data-v="-1">−1</button><button type="button" class="chip" data-k="ep-p" data-a="epts" data-v="1">+1</button></div></div>'+
-  '<div class="row" style="margin-top:1rem"><button type="button" class="btn pri" data-k="e-save" data-a="esave">Add game</button><button type="button" class="btn lo" data-k="e-cancel" data-a="dclose">Cancel</button></div></form>';
+  '<div class="row" style="margin-top:1rem"><button type="button" class="btn pri" data-k="e-save" data-a="esave">Add game</button><button type="button" class="btn lo" data-k="e-cancel" data-a="dclose">Cancel</button></div></div>';
 }
 
 /* ---------- Top space for the TV's address bar (per screen) ---------- */
@@ -447,7 +470,7 @@ function openDlg(html,fk){
 }
 function reBox(html){const k=focK(); $('#box').innerHTML=html; if(!(k&&focusK(k))){const f=cands()[0]; if(f) f.focus();}}
 function closeDlg(){
- $('#dlg').classList.remove('open'); dlgOpen=false; ed=null; tdd=null; dActs=[];
+ $('#dlg').classList.remove('open'); dlgOpen=false; ed=null; kb=null; dActs=[];
  if(pend){pend=false;render();}
  if(!(retK&&focusK(retK))) focusFirst();
 }
@@ -473,12 +496,23 @@ const A={
  rclear:()=>{rec.w=[];render();},
  ldel:id=>{const r=state.results.filter(x=>x.id===id)[0]; if(!r) return;
   ask('Delete this win?',rText(r)||'This win','Delete win',()=>{state.results=state.results.filter(x=>x.id!==id);done('Win deleted');});},
- topen:id=>{const t=tOf(id); if(!t) return; tdd={id:id,name:t.name,p1:t.p1,p2:t.p2}; openDlg(rTeamDlg(),'d-save');},
- tsave:()=>{const t=tOf(tdd.id), n=tdd.name.trim(); if(!t) return closeDlg();
-  if(!n){toast('Give the team a name');focusK('d-name');return;}
-  t.name=n; t.p1=tdd.p1.trim(); t.p2=tdd.p2.trim(); done('Saved '+n);},
+ tadd:()=>openKb('Add a team',['Player 1','Player 2'],[],'Add team',v=>{
+   if(!v[0]&&!v[1]){toast('Type at least one name');return;}
+   const t={id:uid(),name:'',p1:v[0],p2:v[1]}; state.teams.push(t); done('Added '+tn(t)); focusK('tc-'+t.id);}),
+ topen:id=>{const t=tOf(id); if(t) openDlg(rTeamDlg(t),'d-names');},
+ tnames:id=>{const t=tOf(id); if(!t) return;
+  openKb('Change names',['Player 1','Player 2'],[t.p1||t.name,t.p2],'Save',v=>{
+   if(!v[0]&&!v[1]){toast('Type at least one name');return;}
+   t.p1=v[0]; t.p2=v[1]; t.name=''; done('Saved '+tn(t));});},
  tdel:id=>{const t=tOf(id); if(!t) return;
-  ask('Remove '+t.name+'?','They come off the scoreboard.','Remove team',()=>{state.teams=state.teams.filter(x=>x.id!==id); done('Removed '+t.name);});},
+  ask('Remove '+tn(t)+'?','They come off the scoreboard.','Remove team',()=>{state.teams=state.teams.filter(x=>x.id!==id); done('Removed '+tn(t));});},
+ nedit:()=>openKb('Name on the broadcast',['Tournament name'],[state.name],'Save',v=>{state.name=v[0]||'Beerlympics'; done('Name saved');}),
+ kkey:(i,v)=>kType(v),
+ kspace:()=>{const f=kb.fields[kb.f]; if(f.v&&f.v.slice(-1)!==' ') kType(' ');},
+ kdel:()=>{const f=kb.fields[kb.f]; f.v=f.v.slice(0,-1); reBox(rKb());},
+ knext:()=>{kb.f=(kb.f+1)%kb.fields.length; reBox(rKb());},
+ kfield:(i,v)=>{kb.f=+v; reBox(rKb());},
+ kok:()=>{if(kb) kb.done(kVals());},
  fresh:()=>ask('Start fresh?','This removes all '+state.teams.length+' teams and '+state.results.length+' wins. Your games stay.','Start fresh',()=>{state.teams=[];state.results=[];state.sample=false;rec.w=[];done('Clean slate. Add your teams.');}),
  gopen:id=>{const g=gOf(id); if(g) openDlg(rGameDlg(g),'gd-done');},
  gpts:(id,v)=>{const g=gOf(id); if(!g) return; g.pts=Math.max(1,Math.min(50,g.pts+(+v))); persist(); render(); reBox(rGameDlg(g));},
@@ -487,10 +521,10 @@ const A={
    ()=>{if(n) g.arch=true; else state.games=state.games.filter(x=>x.id!==id); done('Removed '+g.name);});},
  grestore:id=>{const g=gOf(id); if(!g) return; g.arch=false; persist(); render(); toast(g.name+' is back in play'); focusK('gc-'+id);},
  gadd:k=>{const c=cat(k); if(!c) return; const g=mkGame(c); state.games.push(g); persist(); render(); toast('Added '+g.name+': '+pl(g.pts)+' per win'); focusK('gc-'+g.id);},
- gnew:()=>{ed={name:'',how:'one',pts:2}; openDlg(rEd(),'e-name');},
+ gnew:()=>openKb('Name your game',['Game name'],[],'Next',v=>{if(!v[0]){toast('Type a name first');return;} ed={name:v[0],how:'one',pts:2}; kb=null; reBox(rEd()); focusK('eh-one');}),
  ehow:(i,v)=>{ed.how=v; reBox(rEd());},
  epts:(i,v)=>{ed.pts=Math.max(1,Math.min(50,ed.pts+(+v))); reBox(rEd());},
- esave:()=>{const name=ed.name.trim(); if(!name){toast('Name the game first');focusK('e-name');return;}
+ esave:()=>{const name=ed.name.trim(); if(!name) return;
   const g={id:uid(),key:'',name:name,short:shortOf(name),how:ed.how,pts:ed.pts,note:'',arch:false};
   state.games.push(g); done('Added '+name+': '+pl(g.pts)+' per win'); focusK('gc-'+g.id);},
  bezel:(i,v)=>{if(!BEZ[v]) return; bez=v; try{localStorage.setItem('beerlympics-bezel',v);}catch(e){} applyBez(); render(); toast('Top space: '+BEZ[v][0]);},
@@ -503,25 +537,14 @@ document.addEventListener('click',e=>{
  if(el.dataset.go){go(el.dataset.go); if(!el.closest('nav')) focusFirst(); return;}
  const f=A[el.dataset.a]; if(f) f(el.dataset.id,el.dataset.v,el);
 });
-document.addEventListener('input',e=>{
- const k=e.target.dataset&&e.target.dataset.k, v=e.target.value; if(!k) return;
- if(k==='t-name')td.name=v; else if(k==='t-p1')td.p1=v; else if(k==='t-p2')td.p2=v; else if(k==='n-name')nd=v;
- else if(tdd&&k==='d-name')tdd.name=v; else if(tdd&&k==='d-p1')tdd.p1=v; else if(tdd&&k==='d-p2')tdd.p2=v;
- else if(ed&&k==='e-name')ed.name=v;
-});
-document.addEventListener('submit',e=>{
- e.preventDefault(); const f=e.target, a=document.activeElement, k=a&&a.dataset?a.dataset.k:'';
- if(f.id==='tf'){const ks=['t-name','t-p1','t-p2'], fs=['name','p1','p2'], i=ks.indexOf(k);
-  if(i>=0&&i<2&&td.name.trim()&&!td[fs[i+1]].trim()){focusK(ks[i+1]);return;}
-  saveTeam();}
- else if(f.id==='nf'){state.name=(nd==null?state.name:nd).trim()||'Beerlympics'; nd=null; persist(); render(); toast('Name saved');}
- else move('d');
-});
-document.addEventListener('focusout',e=>{
- if(pend&&e.target.tagName==='INPUT') setTimeout(()=>{const a=document.activeElement; if(pend&&!dlgOpen&&!(a&&a.tagName==='INPUT')){pend=false;render();}},60);
-});
+document.addEventListener('submit',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{
  const k=e.key, c=e.keyCode, a=document.activeElement, typing=!!(a&&a.tagName==='INPUT');
+ // Real keyboard typing goes to the on-screen keyboard while it is open.
+ if(kb&&dlgOpen&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+  if(k&&k.length===1&&/[a-z0-9' .&-]/i.test(k)){e.preventDefault(); if(k===' ') A.kspace(); else kType(k); return;}
+  if(k==='Backspace'){e.preventDefault(); A.kdel(); return;}
+ }
  const d={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',Up:'u',Down:'d',Left:'l',Right:'r'}[k]||{37:'l',38:'u',39:'r',40:'d'}[c];
  if(d){
   if(typing&&(d==='l'||d==='r')){const s=a.selectionStart, en=a.selectionEnd, L=a.value.length; if(!(s===en&&((d==='l'&&s===0)||(d==='r'&&s===L)))) return;}
@@ -567,7 +590,7 @@ async function flush(){
   setSync(canW?'sync':'ro');
   if(!snap.exists||snap.metadata.hasPendingWrites) return;
   const d=snap.data(); if(!d||typeof d.s!=='string'||d.s===JSON.stringify(state)) return;
-  let st=null; try{st=unsample(norm(JSON.parse(d.s)));}catch(e){}
+  let st=null; try{st=seed(unsample(norm(JSON.parse(d.s))));}catch(e){}
   if(!st) return;
   state=st; try{localStorage.setItem(KEY,d.s);}catch(e){}
   const a=document.activeElement;
