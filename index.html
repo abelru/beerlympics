@@ -212,11 +212,12 @@ const mkGame=c=>({id:uid(),key:c[0],name:c[1],short:c[2],how:c[3],pts:c[4],note:
 // A new tournament starts with no teams and the four starting games.
 const blank=()=>({name:'Beerlympics',teams:[],games:['pong','ball','flip','cage'].map(k=>mkGame(cat(k))),results:[],sample:false,seedV:0});
 // Older saves may still hold the sample tournament: drop its teams and results, keep games and name.
-const SEED=[['Abel','Katelyn'],['Dan','Caroline'],['Kevin','Maise'],['Aidan','Anna'],['Max','Deli'],['Colin','Karie'],['Sam','Kathrine']], SEEDV=1;
+// Built-in teams. Each one is added once, by the version it arrived in, so a team you remove stays removed.
+const SEED=[['Abel','Katelyn',1],['Dan','Caroline',1],['Kevin','Maise',1],['Aidan','Anna',1],['Max','Deli',1],['Colin','Karie',1],['Sam','Kathrine',1],['Luke','Evie',2]], SEEDV=2;
 function seed(s){
  if(!s||s.seedV>=SEEDV) return s;
  const have=s.teams.map(t=>tn(t).toLowerCase());
- SEED.forEach((p,i)=>{if(have.indexOf(p.join(' & ').toLowerCase())<0) s.teams.push({id:'seed'+i,name:'',p1:p[0],p2:p[1]});});
+ SEED.forEach((p,i)=>{if(p[2]>s.seedV&&have.indexOf((p[0]+' & '+p[1]).toLowerCase())<0) s.teams.push({id:'seed'+i,name:'',p1:p[0],p2:p[1]});});
  s.seedV=SEEDV; return s;
 }
 const unsample=s=>s&&s.sample?Object.assign(s,{teams:[],results:[],sample:false}):s;
